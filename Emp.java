@@ -1,46 +1,74 @@
 
 package Empolyee;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.Scanner;
 
 public class Emp {
-	public static void main(String[] args) {
-		List<Map<String, String>> employees = new ArrayList<>();
-		
-		Map<String, String> emp1 = new HashMap<>();
-		emp1.put("ID", "223311");
-        emp1.put("Name", "Kumar");
-        emp1.put("Department", "Java Developer");
-        emp1.put("Location", "Hyderabad");
-        emp1.put("Salary", "5LPA");
-        employees.add(emp1);
-        
-        Map<String, String> emp2 = new HashMap<>();
-        emp2.put("ID", "223344");
-        emp2.put("Name", "Sneha");
-        emp2.put("Department", "Pega Developer");
-        emp2.put("Location", "Bangalore");
-        emp2.put("Salary", "6LPA");
-        employees.add(emp2);
+	public static void main(String[] args) throws ClassNotFoundException, SQLException {
 
-        Map<String, String> emp3 = new HashMap<>();
-        emp3.put("ID", "224455");
-        emp3.put("Name", "Arjun");
-        emp3.put("Department", "Python Developer");
-        emp3.put("Location", "Mumbai");
-        emp3.put("Salary", "7LPA");
-        employees.add(emp3);
+		Class.forName("com.mysql.cj.jdbc.Driver");
 
-        System.out.println("Employee Details:");
-        for (Map<String, String> emp : employees) {
-            System.out.println("-------------------------");
-            System.out.println("ID: " + emp.get("ID"));
-            System.out.println("Name: " + emp.get("Name"));
-            System.out.println("Department: " + emp.get("Department"));
-            System.out.println("Location: " + emp.get("Location"));
-            System.out.println("Salary: " + emp.get("Salary"));
-        }
-	}	
+		Connection conn = DriverManager.getConnection("jdbc:mysql://localhost:3306/Emp", "root", "Lakshmi@3369");
+
+		Scanner sc = new Scanner(System.in);
+
+		System.out.println("======== Employee Database System ========");
+		System.out.println("1.Add employee data");
+		System.out.println("2.View employees data");
+		System.out.print("Enter your perference: ");
+		int y = sc.nextInt();
+		switch (y) {
+		case 1:
+			System.out.println("-------------------------");
+			System.out.println("Enter Employee Details:");
+			System.out.println("-------------------------");
+			System.out.println("Enter ID: ");
+			int id = sc.nextInt();
+			System.out.println("Enter Name: ");
+			String name = sc.next();
+			System.out.println("Enter Department: ");
+			String dep = sc.next();
+			System.out.println("Enter Location: ");
+			String loc = sc.next();
+			System.out.println("Enter Salary: ");
+			int sal = sc.nextInt();
+
+			String sql = "insert into employee values(?,?,?,?,?)";
+			PreparedStatement pmst = conn.prepareStatement(sql);
+			pmst.setInt(1, id);
+			pmst.setString(2, name);
+			pmst.setString(3, dep);
+			pmst.setString(4, loc);
+			pmst.setInt(5, sal);
+			int x = pmst.executeUpdate();
+			if (x > 0) {
+				System.out.println("Employee Data Inserted");
+			}else {
+				System.out.println("no data found");
+			}
+			break;
+		case 2:
+			Statement statement = conn.createStatement();
+			ResultSet rs = statement.executeQuery("select * from employee");
+			while (rs.next()) {
+				System.out.println();
+				System.out.println("-------------------------");
+				System.out.println("Employee Details:");
+				System.out.println("-------------------------");
+				System.out.println("ID: " + rs.getInt(1));
+				System.out.println("Name: " + rs.getString(2));
+				System.out.println("Department: " + rs.getString(3));
+				System.out.println("Location: " + rs.getString(4));
+				System.out.println("Salary: " + rs.getString(5));
+			}
+		}
+
+		conn.close();
+	}
 }
